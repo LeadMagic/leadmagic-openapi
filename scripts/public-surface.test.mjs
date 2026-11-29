@@ -37,3 +37,20 @@ test('non-synthetic profile samples fail',()=>assert.notEqual(validate(s=>{
 test('OpenAPI 3.0 nullable flag fails',()=>assert.notEqual(validate(s=>{
  s.paths['/v1/credits'].get.responses['200'].content['application/json'].schema.properties.credits={type:'number',nullable:true};
 }),0));
+
+test('documents the enrichment outcomes used by typed clients', () => {
+  const spec = JSON.parse(fs.readFileSync(path.join(root, 'leadmagic-openapi-3.1.json')));
+  const result = route => spec.paths[route].post.responses['200'].content['application/json'].schema;
+  const validation = result('/v1/people/email-validation');
+  assert.deepEqual(validation.properties.email_status.enum, ['valid', 'invalid', 'unknown']);
+  assert.ok(validation.required.includes('is_role_based'));
+  const finder = result('/v1/people/email-finder').properties;
+  assert.ok(finder.email.type.includes('null') && finder.status.enum.includes(null));
+  assert.equal(finder.retryable.const, true);
+  const funding = result('/v1/companies/company-funding');
+  const round = funding.properties.financialInfo.properties.fundingHistory.items;
+  assert.deepEqual(round.properties.amount.type, ['string', 'null']);
+  assert.ok(round.required.includes('investors'));
+  assert.ok(funding.oneOf.some(variant => variant.required.includes('message')));
+  assert.deepEqual(result('/bulk/validate').properties.previewRows.maxItems, 5);
+});

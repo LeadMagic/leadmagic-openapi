@@ -382,7 +382,7 @@
           },
           "idempotencyKey": {
             "type": "string",
-            "description": "Optional idempotency key for safe retries."
+            "description": "Optional pipeline correlation key. If submission times out, check existing jobs before resubmitting; a repeat can create another billable job."
           },
           "metadata": {
             "type": "object",
@@ -2037,6 +2037,22 @@
                     "type": "string",
                     "format": "email",
                     "description": "Email address to validate"
+                  },
+                  "include_extended_info": {
+                    "type": "boolean",
+                    "description": "Include extended verification information."
+                  },
+                  "include_verification_details": {
+                    "type": "boolean",
+                    "description": "Include verification evidence."
+                  },
+                  "verification_policy": {
+                    "type": "string",
+                    "enum": [
+                      "legacy",
+                      "strict"
+                    ],
+                    "description": "Strict policy reports policy-only rejections as unknown."
                   }
                 },
                 "required": [
@@ -2066,7 +2082,12 @@
                       "type": "string"
                     },
                     "email_status": {
-                      "type": "string"
+                      "type": "string",
+                      "enum": [
+                        "valid",
+                        "invalid",
+                        "unknown"
+                      ]
                     },
                     "credits_consumed": {
                       "type": "number"
@@ -2075,10 +2096,16 @@
                       "type": "string"
                     },
                     "mx_record": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "mx_provider": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "mx_gateway": {
                       "type": [
@@ -2098,43 +2125,82 @@
                       "type": "boolean"
                     },
                     "company_name": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "company_industry": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "company_size": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "company_founded": {
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     },
                     "company_type": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "company_location": {
-                      "type": "object",
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "properties": {
                         "name": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "locality": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "region": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "metro": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "country": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "continent": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "street_address": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "address_line_2": {
                           "type": [
@@ -2143,7 +2209,10 @@
                           ]
                         },
                         "postal_code": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "geo": {
                           "type": [
@@ -2154,11 +2223,17 @@
                       }
                     },
                     "company_linkedin_url": {
-                      "type": "string",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
                       "description": "Legacy field name for the B2B company profile."
                     },
                     "company_linkedin_id": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "company_facebook_url": {
                       "type": [
@@ -2171,8 +2246,27 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "is_role_based": {
+                      "type": "boolean",
+                      "description": "True for a shared or role-based mailbox."
+                    },
+                    "verification": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "extended_info": {
+                      "type": "object",
+                      "additionalProperties": true
                     }
-                  }
+                  },
+                  "required": [
+                    "email",
+                    "email_status",
+                    "credits_consumed",
+                    "message",
+                    "is_role_based"
+                  ]
                 }
               }
             }
@@ -2211,25 +2305,25 @@
                 "type": "object",
                 "properties": {
                   "first_name": {
+                    "default": "Alex",
                     "type": "string",
-                    "description": "First name of the person (optional if full_name provided)",
-                    "default": "Alex"
+                    "description": "First name of the person (optional if full_name provided)"
                   },
                   "last_name": {
+                    "default": "Rivera",
                     "type": [
                       "string",
                       "null"
                     ],
-                    "description": "Last name of the person (optional)",
-                    "default": "Rivera"
+                    "description": "Last name of the person (optional)"
                   },
                   "full_name": {
+                    "default": "Alex Rivera",
                     "type": [
                       "string",
                       "null"
                     ],
-                    "description": "Full name of the person (alternative to first_name + last_name)",
-                    "default": "Alex Rivera"
+                    "description": "Full name of the person (alternative to first_name + last_name)"
                   },
                   "profile_url": {
                     "type": [
@@ -2239,14 +2333,14 @@
                     "description": "LinkedIn person profile URL (alternative to a name; CRM synonym keys like linkedin_url are accepted and normalized server-side)"
                   },
                   "domain": {
+                    "default": "leadmagic.io",
                     "type": "string",
-                    "description": "Company domain name (required if company_name not provided; aliases company_domain, website, url accepted)",
-                    "default": "leadmagic.io"
+                    "description": "Company domain name (required if company_name not provided; aliases company_domain, website, url accepted)"
                   },
                   "company_name": {
+                    "default": "LeadMagic",
                     "type": "string",
-                    "description": "Company name (required if domain not provided; aliases company, organization, employer accepted)",
-                    "default": "LeadMagic"
+                    "description": "Company name (required if domain not provided; aliases company, organization, employer accepted)"
                   },
                   "allow_domain_mismatch": {
                     "type": "boolean",
@@ -2254,7 +2348,7 @@
                     "description": "By default, an email found on a domain unrelated to the requested one is returned as a free not-found (`domain_mismatch: true`, `credits_consumed: 0`). Set to `true` to return that email instead, flagged `domain_mismatch: true` and charged like any other valid find.\n"
                   }
                 },
-                "description": "Forgiving on purpose: CRM synonyms and common misspellings are remapped server-side, and aliases apply only when the canonical field is absent. A LinkedIn person profile URL passed in a name field (first_name/last_name/full_name) is remapped to profile_url. The company can be given via domain aliases (company_domain, website, url, companyUrl) or company_name (company, organization, employer, businessName)."
+                "description": "Provide a public person profile URL on its own, or a first, last or full name together with a company domain or name. Equivalent CRM field aliases are accepted."
               },
               "examples": {
                 "synthetic": {
@@ -2278,13 +2372,26 @@
                   "type": "object",
                   "properties": {
                     "email": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "status": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "valid",
+                        "invalid",
+                        "unknown",
+                        null
+                      ],
+                      "description": "A completed miss has a null email and status. A temporary inconclusive result can have a null email, unknown status and retryable true."
                     },
                     "credits_consumed": {
-                      "type": "integer"
+                      "type": "number"
                     },
                     "message": {
                       "type": "string"
@@ -2299,10 +2406,16 @@
                       "type": "string"
                     },
                     "mx_record": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "mx_provider": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "mx_security_gateway": {
                       "type": "boolean"
@@ -2327,73 +2440,111 @@
                       }
                     },
                     "company_name": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "company_industry": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "company_size": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "company_founded": {
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     },
                     "company_location": {
                       "type": "object",
                       "properties": {
                         "name": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "locality": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "region": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "metro": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "country": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "continent": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "street_address": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "address_line_2": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "postal_code": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "geo": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       }
                     },
-                    "company_profile_url": {
-                      "type": "string"
-                    },
-                    "company_profile_id": {
-                      "type": "string"
-                    },
                     "company_facebook_url": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "company_twitter_url": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "company_type": {
-                      "type": "string"
-                    },
-                    "employment_verified": {
                       "type": [
-                        "boolean",
+                        "string",
                         "null"
-                      ],
-                      "description": "Whether the employment at the domain was verified"
+                      ]
                     },
                     "requested_domain": {
                       "type": "string",
@@ -2408,8 +2559,46 @@
                       "examples": [
                         false
                       ]
+                    },
+                    "company_linkedin_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "company_linkedin_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "mx_gateway": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "mx_gateway_type": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "const": true,
+                      "description": "Present on a temporary, inconclusive response that can be tried again."
                     }
-                  }
+                  },
+                  "required": [
+                    "email",
+                    "status",
+                    "credits_consumed",
+                    "message"
+                  ]
                 }
               }
             }
@@ -3567,7 +3756,7 @@
     "/v1/companies/company-funding": {
       "post": {
         "summary": "Company Funding",
-        "description": "Provide the Company Domain or Company Name and get back the complete funding details of the company.",
+        "description": "Look up a company funding profile by name or domain. A returned profile is billable even when its funding history is empty. A miss is a zero-credit success response.",
         "operationId": "company-funding",
         "tags": [
           "Company Data"
@@ -3589,7 +3778,19 @@
                     "description": "Provide Company Domain",
                     "default": "leadmagic.io"
                   }
-                }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "company_domain"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "company_name"
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -3655,54 +3856,93 @@
                       "type": "object",
                       "properties": {
                         "revenue": {
-                          "type": "integer"
+                          "type": [
+                            "number",
+                            "string"
+                          ]
                         },
                         "formattedRevenue": {
                           "type": "string"
                         },
                         "totalFunding": {
-                          "type": "integer"
+                          "type": [
+                            "number",
+                            "string"
+                          ]
                         },
                         "formattedFunding": {
                           "type": "string"
                         },
                         "lastFundingRound": {
-                          "type": "object",
-                          "properties": {
-                            "round": {
-                              "type": "string"
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "round": {
+                                  "type": "string"
+                                },
+                                "date": {
+                                  "type": "string"
+                                },
+                                "amount": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "description": "Formatted amount, or null when undisclosed."
+                                },
+                                "investors": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "round",
+                                "date",
+                                "amount",
+                                "investors"
+                              ]
                             },
-                            "date": {
+                            {
                               "type": "string",
-                              "format": "date-time"
+                              "const": "N/A"
+                            }
+                          ],
+                          "description": "Most recent dated round, or N/A if unavailable."
+                        },
+                        "fundingHistory": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "round": {
+                                "type": "string"
+                              },
+                              "date": {
+                                "type": "string"
+                              },
+                              "amount": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "description": "Formatted amount, or null when undisclosed."
+                              },
+                              "investors": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
                             },
-                            "amount": {
-                              "type": "integer"
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "fundingHistory": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "round": {
-                            "type": "string"
-                          },
-                          "date": {
-                            "type": "string",
-                            "format": "date-time"
-                          },
-                          "amount": {
-                            "type": "string"
-                          },
-                          "investors": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
+                            "required": [
+                              "round",
+                              "date",
+                              "amount",
+                              "investors"
+                            ]
                           }
                         }
                       }
@@ -3711,13 +3951,19 @@
                       "type": "object",
                       "properties": {
                         "employees": {
-                          "type": "integer"
+                          "type": [
+                            "integer",
+                            "string"
+                          ]
                         },
                         "employeeRange": {
                           "type": "string"
                         },
                         "employeeGrowth": {
-                          "type": "string"
+                          "type": [
+                            "number",
+                            "string"
+                          ]
                         }
                       }
                     },
@@ -3725,7 +3971,10 @@
                       "type": "object",
                       "properties": {
                         "ceo": {
-                          "type": "object",
+                          "type": [
+                            "object",
+                            "null"
+                          ],
                           "properties": {
                             "firstName": {
                               "type": "string"
@@ -3736,10 +3985,10 @@
                             "designation": {
                               "type": "string"
                             },
-                            "b2b_profile": {
+                            "twitter": {
                               "type": "string"
                             },
-                            "twitter": {
+                            "linkedIn": {
                               "type": "string"
                             }
                           }
@@ -3912,9 +4161,38 @@
                       "type": "string"
                     },
                     "credits_consumed": {
-                      "type": "integer"
+                      "type": "number"
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Returned when no funding profile was available."
                     }
-                  }
+                  },
+                  "oneOf": [
+                    {
+                      "required": [
+                        "basicInfo",
+                        "financialInfo",
+                        "credits_consumed"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "message",
+                        "credits_consumed"
+                      ],
+                      "properties": {
+                        "credits_consumed": {
+                          "const": 0
+                        }
+                      },
+                      "not": {
+                        "required": [
+                          "basicInfo"
+                        ]
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -5578,7 +5856,7 @@
                     },
                     "found": {
                       "type": "boolean",
-                      "description": "Present for one-company lookup requests."
+                      "description": "Present for a single-company lookup. True when companies contains a matched row. A miss has an empty companies array, found false and company null."
                     },
                     "company": {
                       "type": [
@@ -5586,7 +5864,7 @@
                         "null"
                       ],
                       "additionalProperties": true,
-                      "description": "Present for one-company lookup requests. Contains the first returned company row."
+                      "description": "Present for a single-company lookup. The matched company row, or null when no company matched."
                     },
                     "companyName": {
                       "type": [
@@ -9586,7 +9864,112 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "required": [
+                    "product",
+                    "endpoint",
+                    "presetId",
+                    "headers",
+                    "format",
+                    "totalRows",
+                    "inputMapping",
+                    "previewRows",
+                    "warnings"
+                  ],
+                  "properties": {
+                    "product": {
+                      "type": "string"
+                    },
+                    "endpoint": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "presetId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "headers": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "format": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "totalRows": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "inputMapping": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "source"
+                        ],
+                        "properties": {
+                          "source": {
+                            "type": "string"
+                          },
+                          "column": {
+                            "type": "string"
+                          },
+                          "value": {}
+                        }
+                      }
+                    },
+                    "previewRows": {
+                      "type": "array",
+                      "maxItems": 5,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "description": "Up to five mapped input rows."
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "product",
+                          "code",
+                          "message",
+                          "affectedRows",
+                          "totalRows"
+                        ],
+                        "properties": {
+                          "product": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "missing_required_input",
+                              "fully_unsatisfiable",
+                              "sales_navigator_url"
+                            ]
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "affectedRows": {
+                            "type": "integer"
+                          },
+                          "totalRows": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
